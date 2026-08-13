@@ -37,10 +37,20 @@ def get_dataset(name, sparse=True, feat_str="deg+ak3+reall", root=None):
         edge_noises_add=edge_noises_add, edge_noises_delete=edge_noises_delete,
         group_degree=groupd).transform
 
-    dataset = TUDatasetExt(
-        path, name, pre_transform=pre_transform,
-        use_node_attr=True, processed_filename="data_%s.pt" % feat_str)    
-        
+    processed_path = osp.join(path, 'processed', "data_%s.pt" % feat_str)
+    if osp.exists(processed_path):
+        print(f"Loading dataset from local path: {processed_path}")
+        dataset = torch.load(processed_path)
+    else:
+        try:
+            dataset = TUDatasetExt(
+                path, name, pre_transform=pre_transform,
+                use_node_attr=True, processed_filename="data_%s.pt" % feat_str)
+        except Exception as e:
+            print(f"[Warning] Failed to download or process dataset: {e}")
+            print("Please check your network connection or place the downloaded dataset in the 'processed' folder manually.")
+            raise
+
     dataset.data.edge_attr = None
-        
+
     return dataset
